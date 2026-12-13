@@ -488,6 +488,8 @@ function Probe() {
 export default {
   id: ID,
   name: 'Pywal Theme',
+  description:
+    'Hermes Desktop theme that follows your pywal wallpaper: surfaces stay dark, and the text, accents, badges and terminal take the palette.',
   async register(ctx) {
     let disposeReg = null
     let lastText = ''
