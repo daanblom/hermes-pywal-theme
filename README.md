@@ -48,7 +48,8 @@ install -Dm644 ~/.cache/wal/colors.json \
 
 | Slot | Where it shows up |
 |---|---|
-| `background`, `color0`, `color8` | every surface, kept deliberately dark |
+| `background`, `color0`, `color8` | the page and the window chrome, kept deliberately dark |
+| `color4`, lifted off the background | raised surfaces: cards, the composer, popovers and inputs, the sidebar's agent cards, and the hairlines around them |
 | `color4` | links, the send button, primary buttons, `--theme-primary`, `--theme-midground`, `--ui-accent`, `--color-primary` |
 | `color5` | the violet and pink accents, your message bubble, the dictation halo |
 | `color1` `color2` `color3` `color6` `color9` | red, green, yellow, cyan and orange badges, chips and warnings, plus the diff colours |
@@ -69,6 +70,13 @@ buttons, badges. They read those raw values instead. So a skin, or a plain
 attempts at this looked. This plugin overwrites that primitive layer, and none
 of the original hue survives.
 
+The raised surfaces fail for a duller reason. The app builds them from fixed
+neutral literals: `--ui-bg-*` mixes the theme seed with `#161618`, and the
+portal layer's cards are pure white 10% over black 60% over the blue 30%. Feed
+those a palette and they still land on grey, which is why cards and the composer
+sat there looking unpainted while everything around them had colour. Binding the
+surface variables themselves is the only way to fix that.
+
 Every colour also gets ink cuts: `-ink-dark` lifted toward the foreground so
 thin marks stay readable on dark surfaces, `-ink-light` darkened for light ones.
 
@@ -81,10 +89,15 @@ The knobs sit at the top of `desktop/plugin.js`:
 
 ```js
 const SURFACE = { … }                                   // stays dark; slot + lift
+const RAISED  = { slot: 'color4', t: 0.12 }             // cards, composer, inputs, popovers
 const TEXT    = { slot: 'color4', t: 0.32 }             // text/icons/status bar hue
 const ACCENT  = { blue: 'color4', purple: 'color5' }    // what the app's blue and violet become
 const BUBBLE  = { slot: 'color5', t: 0.45 }             // your message bubble
 ```
+
+`RAISED` is what a card, the composer or an input lifts off the background
+toward. Point it at `color8` for the flat neutral surfaces this shipped with
+first, or raise `t` if you want them more obviously tinted.
 
 Each `SURFACE` entry lifts from a neutral slot, `color0` or `color8`. Point one
 at a colour slot if you want a tinted surface. Set `TEXT.t` to `0` for plain

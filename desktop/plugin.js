@@ -51,7 +51,7 @@ import { jsx, jsxs } from 'react/jsx-runtime'
 const ID = 'pywal-theme'
 // Bumped on every behavioural edit so the diagnostic file shows WHICH code
 // version wrote it (a stale plugin instance can linger after a hot reload).
-const V = 9
+const V = 10
 // Distinct from the "pywal" *skin* name so both can coexist in the picker.
 const THEME_NAME = 'pywal-desktop'
 const THEME_LABEL = 'Pywal'
@@ -125,6 +125,14 @@ const SURFACE = {
   secondary: { slot: 'color8', t: 0.72 }, // secondary buttons
   border:    { slot: 'color8', t: 0.85 }, // borders / strokes
 }
+
+// RAISED surfaces: cards, popovers, inputs, the composer, the sidebar's agent
+// cards. The app builds these itself from fixed neutral literals (#161618 for
+// the theme layer, pure white/black for the portal layer), so left alone they
+// come out grey whatever the palette is. `t` = how far a raised surface lifts
+// off the background toward `slot`. Default is the accent, so they read as the
+// same family as the page; `slot: 'color8'` gives the old neutral result.
+const RAISED = { slot: 'color4', t: 0.12 }
 
 // TEXT, ICONS and the STATUS BAR all derive from `--ui-base`
 // (= --theme-foreground), which pywal writes near-NEUTRAL — hence grey type.
@@ -264,6 +272,9 @@ function buildTheme(pal) {
   // `slotOf` resolves a palette slot; `surf` lifts a surface off the background.
   const slotOf = s => pick(c, sp, s, blue)
   const surf = t => mix(bg, slotOf(t.slot), t.t)
+  // A raised surface (card, popover, input, composer): the background lifted
+  // toward the accent, so it carries the palette's hue instead of grey.
+  const raised = (t = RAISED.t) => mix(bg, slotOf(RAISED), t)
   // Text/icons/status-bar base: the (near-neutral) foreground, hued.
   const textBase = mix(fg, slotOf({ slot: TEXT.slot }), TEXT.t)
 
@@ -357,6 +368,38 @@ function buildTheme(pal) {
       '--portal-text-on-brand': ink(blue),
       '--portal-surface-tint': blue,
       '--msg-chip-brand-ink': bright,
+      // 5. RAISED SURFACES. Every one of these is composed by the app from a
+      //    fixed neutral: `--ui-bg-*` = seed x mix% + `--theme-neutral-*`
+      //    (#161618), and the portal layer's cards from pure white 10% + black
+      //    60% + the blue 30%. Mixed with the palette colours they still land on
+      //    grey, which is why cards, the composer and the sidebar's agent cards
+      //    look uncoloured next to everything else. Bind them to palette-raised
+      //    values (the background lifted toward the accent).
+      '--ui-bg-card': raised(0.10),
+      '--ui-bg-elevated': raised(0.13),
+      '--ui-bg-editor': raised(0.10),
+      '--ui-bg-sidebar': raised(0.05),
+      '--ui-bg-input': raised(0.15),
+      '--portal-composer-fill': raised(0.13),
+      '--portal-sidebar-agent-fill': raised(0.12),
+      '--portal-sidebar-agent-fill-open': raised(0.20),
+      '--portal-sidebar-agent-rule': mix(bg, slotOf(RAISED), 0.34),
+      '--portal-sidebar-agent-rule-open': slotOf(RAISED),
+      // ...and the greys those surfaces mix *toward*, which are also literals.
+      '--theme-neutral-card': raised(0.04),
+      '--theme-neutral-elevated': raised(0.04),
+      '--theme-neutral-sidebar': raised(0.02),
+      '--theme-neutral-chrome': raised(0.02),
+      // 6. HAIRLINES AND STROKES: `--ui-stroke-*` is the accent at only
+      //    6-24% over a grey ink, and the portal's own strokes read the grey ink
+      //    family, so box edges stay grey. Lift the accent's share.
+      '--theme-stroke-primary-accent-mix': '46%',
+      '--theme-stroke-secondary-accent-mix': '40%',
+      '--theme-stroke-tertiary-accent-mix': '26%',
+      '--theme-stroke-quaternary-accent-mix': '14%',
+      '--portal-stroke-hairline': mix(bg, slotOf(RAISED), 0.24),
+      '--portal-stroke-control': mix(bg, slotOf(RAISED), 0.36),
+      '--portal-stroke-strong': mix(bg, slotOf(RAISED), 0.56),
     }),
   }
 }
