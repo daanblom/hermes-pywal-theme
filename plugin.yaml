@@ -1,0 +1,18 @@
+name: pywal-theme
+version: 1.0.0
+description: >-
+  Hermes Desktop theme that follows your pywal wallpaper palette. Reads pywal's
+  ~/.cache/wal/colors.json from a folder you grant it once (no backend, no
+  Python, no network), registers a real DesktopTheme, and maps every palette
+  slot onto the UI: the surfaces stay dark, text, icons and the status bar take
+  the palette's hue, the app's own blue and violet brand tokens
+  (--theme-primary, --portal-raw-*, links, the send button, primary buttons) are
+  rebound to palette slots, the semantic colours and diffs follow, and the
+  embedded terminal gets the full 16-colour palette. Desktop-only.
+author: daanblom
+platforms: [linux, macos, windows]
+capabilities:
+  provides_tools: []
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
