@@ -1,5 +1,8 @@
 name: pywal-theme
 version: 1.0.0
+# The Desktop theme API, the plugin settings page and the folder grant
+# (ctx.files.requestFolder) are all v1.0 Desktop features. Verified on 1.0.3.
+requires_hermes: ">=1.0"
 description: >-
   Hermes Desktop theme that follows your pywal wallpaper palette. Reads pywal's
   ~/.cache/wal/colors.json from a folder you grant it once (no backend, no
