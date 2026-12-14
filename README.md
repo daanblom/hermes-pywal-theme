@@ -1,5 +1,7 @@
 # Pywal Theme for Hermes Desktop
 
+![Pywal Theme](assets/banner.png)
+
 A theme that follows the wallpaper you already have. It reads the palette pywal
 built for it (`~/.cache/wal/colors.json`, the same colours `wal` writes into
 `~/.Xresources`) and paints the app with those.
